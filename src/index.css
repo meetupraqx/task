@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* Design tokens: mirror the CSS variables used on monetunes.com.     */
+/* "static" makes Tailwind emit every variable, so the hand-written   */
+/* CSS below can reference them with var().                           */
+/* ------------------------------------------------------------------ */
+@theme static {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-canvas: hsl(0 0% 4%);
+  --color-surface-1: hsl(0 0% 8%);
+  --color-surface-3: hsl(0 0% 13%);
+  --color-fg-primary: hsl(0 0% 98%);
+  --color-fg-secondary: hsl(0 0% 72%);
+  --color-fg-muted: hsl(0 0% 50%);
+  --color-brand: #d81a37;
+  --color-brand-press: hsl(351 78% 38%);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-shake: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  --animate-fade-in: fade-in 0.4s var(--ease-out-expo) both;
+
+  @keyframes marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(2px); }
+    30%, 50%, 70% { transform: translateX(-4px); }
+    40%, 60% { transform: translateX(4px); }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-fg-secondary;
+  }
+
+  ::selection {
+    background: rgb(216 26 55 / 0.35);
+    color: var(--color-fg-primary);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons                                                            */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-sm font-semibold;
+    @apply transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98];
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+    @apply disabled:pointer-events-none disabled:opacity-80;
+  }
+
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-press;
+  }
+
+  /* A soft sheen that sweeps across primary buttons on hover. */
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.18) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 0.7s var(--ease-out-expo);
+    pointer-events: none;
+  }
+
+  .btn-primary:hover::after {
+    transform: translateX(120%);
+  }
+
+  .btn-outline {
+    @apply border border-fg-primary/22 bg-transparent text-fg-primary hover:border-fg-primary/32 hover:bg-surface-3;
+  }
+
+  .nav-link {
+    @apply rounded-sm text-sm font-medium text-fg-secondary transition-colors duration-150 hover:text-fg-primary;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Entrance choreography                                              */
+/* Elements set --delay inline to stagger their entrance.             */
+/* ------------------------------------------------------------------ */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes draw-in {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* Red "ink" sweeps across a word, left to right. */
+@keyframes ink-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+.anim-rise {
+  animation: rise-in 0.9s var(--ease-out-expo) var(--delay, 0ms) both;
+}
+
+.anim-fade-down {
+  animation: fade-down 0.7s var(--ease-out-expo) var(--delay, 0ms) both;
+}
+
+.anim-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-in 0.8s var(--ease-out-expo) var(--delay, 0ms) both;
+}
+
+.anim-draw {
+  stroke-dasharray: 1 1;
+  animation: draw-in 0.9s var(--ease-out-expo) var(--delay, 0ms) both;
+}
+
+.ink-word {
+  background-image: linear-gradient(90deg, var(--color-brand) 0 45%, var(--color-fg-primary) 55% 100%);
+  background-size: 200% 100%;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ink-sweep 1.1s var(--ease-out-expo) var(--delay, 0ms) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* Society network diagram                                            */
+/* Each rail sets --flow-dur and --flow-delay so the pulses never     */
+/* fall into step. The pulses start once the entrance has finished.   */
+/* ------------------------------------------------------------------ */
+:root {
+  --flow-intro: 1.6s;
+}
+
+/* A comet travels from a society to the hub, then drops out of sight. */
+@keyframes flow {
+  0% {
+    stroke-dashoffset: -1000;
+    animation-timing-function: cubic-bezier(0.35, 0, 0.65, 1);
+  }
+  55% {
+    stroke-dashoffset: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  68%,
+  100% {
+    stroke-dashoffset: 360;
+  }
+}
+
+/* A ring ripples off the hub when a comet lands. */
+@keyframes land {
+  0%,
+  55% {
+    opacity: 0;
+    transform: scale(1.02);
+    stroke-width: 3;
+  }
+  58% {
+    opacity: 0.9;
+    transform: scale(1.09);
+  }
+  76% {
+    opacity: 0;
+    transform: scale(1.24);
+    stroke-width: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+/* The society's ring flashes red as a comet leaves it. */
+@keyframes depart {
+  0%,
+  24%,
+  100% {
+    stroke: rgb(249 249 249 / 0.18);
+  }
+  4% {
+    stroke: rgb(216 26 55 / 0.7);
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.flow-comet,
+.flow-land,
+.flow-depart {
+  animation-duration: var(--flow-dur);
+  animation-delay: calc(var(--flow-delay) + var(--flow-intro));
+  animation-iteration-count: infinite;
+  animation-fill-mode: backwards;
+}
+
+/* stroke-dashoffset is inherited, so animating the group drives every
+   layer of the comet's tapered tail at once. */
+.flow-comet {
+  animation-name: flow;
+}
+
+.flow-land {
+  animation-name: land;
+  animation-timing-function: linear;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.flow-depart {
+  animation-name: depart;
+  animation-timing-function: linear;
+}
+
+.hub-glow {
+  animation: breathe 3.2s ease-in-out infinite alternate;
+}
+
+/* ------------------------------------------------------------------ */
+/* Backdrop + marquee                                                 */
+/* ------------------------------------------------------------------ */
+.hero-grid {
+  background-image: radial-gradient(rgb(249 249 249 / 0.07) 1px, transparent 1.5px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 72% 38%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse 70% 60% at 72% 38%, #000 0%, transparent 70%);
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: show the finished state, no looping animation.     */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .flow-comet,
+  .flow-land {
+    display: none;
+  }
+
+  .animate-marquee {
+    animation: none !important;
+  }
+}
