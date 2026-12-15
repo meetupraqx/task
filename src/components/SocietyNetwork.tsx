@@ -55,7 +55,7 @@ export function SocietyNetwork() {
           <stop offset="1" stopColor="#F9F9F9" stopOpacity="0.14" />
         </linearGradient>
         <radialGradient id="mt-hub-glow">
-          <stop offset="0" stopColor={RED} stopOpacity="0.32" />
+          <stop offset="0" stopColor={RED} stopOpacity="0.22" />
           <stop offset="1" stopColor={RED} stopOpacity="0" />
         </radialGradient>
         {/* Recolours the red mark to white. More reliable than CSS filter on SVG <image> in Safari. */}

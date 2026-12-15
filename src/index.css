@@ -114,7 +114,7 @@
   to {
     opacity: 1;
     transform: none;
-    filter: blur(0);
+    filter: none;
   }
 }
 
@@ -183,9 +183,11 @@
   animation: draw-in 0.9s var(--ease-out-expo) var(--delay, 0ms) both;
 }
 
+/* At 250% wide, either end position shows only solid colour (first or last
+   40% of the gradient); the soft edge only shows while it is moving. */
 .ink-word {
-  background-image: linear-gradient(90deg, var(--color-brand) 0 45%, var(--color-fg-primary) 55% 100%);
-  background-size: 200% 100%;
+  background-image: linear-gradient(90deg, var(--color-brand) 0 40%, var(--color-fg-primary) 60% 100%);
+  background-size: 250% 100%;
   background-position: 0 0;
   -webkit-background-clip: text;
   background-clip: text;

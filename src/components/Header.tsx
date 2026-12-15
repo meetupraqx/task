@@ -23,10 +23,11 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close the mobile menu on Escape, or when the viewport grows to desktop.
+  // Close the mobile menu on Escape, or when the viewport grows to desktop (xl).
+  // The full nav needs ~1100px, so it only shows from 1280px up.
   useEffect(() => {
     if (!menuOpen) return
-    const desktop = window.matchMedia('(min-width: 1024px)')
+    const desktop = window.matchMedia('(min-width: 1280px)')
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
     const onResize = () => desktop.matches && setMenuOpen(false)
     window.addEventListener('keydown', onKey)
@@ -37,15 +38,15 @@ export function Header() {
     }
   }, [menuOpen])
 
-  const solid = scrolled || menuOpen
-
   return (
     <header
       className={cn(
         'anim-fade-down fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300',
-        solid
-          ? 'border-fg-primary/8 bg-canvas/85 backdrop-blur-xl'
-          : 'border-transparent bg-transparent',
+        menuOpen
+          ? 'border-fg-primary/8 bg-canvas/95 backdrop-blur-xl'
+          : scrolled
+            ? 'border-fg-primary/8 bg-canvas/80 backdrop-blur-xl'
+            : 'border-transparent bg-transparent',
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-6 md:gap-6">
@@ -59,7 +60,7 @@ export function Header() {
           />
         </a>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 whitespace-nowrap lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 whitespace-nowrap xl:flex">
           {NAV_LINKS.map((link) => (
             <a key={link.label} href={link.href} className="nav-link px-3 py-2">
               {link.label}
@@ -78,7 +79,7 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden items-center gap-3 xl:flex">
             <a href={DEMO_URL} target="_blank" rel="noreferrer" className="btn btn-primary h-9 px-3.5 text-[13px]">
               Book a demo
             </a>
@@ -92,7 +93,7 @@ export function Header() {
             </div>
           </div>
 
-          <a href={`${APP_URL}/signup`} className="btn btn-outline h-9 px-3 text-sm lg:hidden">
+          <a href={`${APP_URL}/signup`} className="btn btn-outline h-9 px-3 text-sm xl:hidden">
             Sign up
           </a>
           <MenuButton open={menuOpen} onToggle={() => setMenuOpen((open) => !open)} />
@@ -175,7 +176,7 @@ function MenuButton({ open, onToggle }: { open: boolean; onToggle: () => void })
       aria-expanded={open}
       aria-controls="mobile-menu"
       aria-label={open ? 'Close menu' : 'Open menu'}
-      className="nav-link relative -mr-2 grid size-10 place-items-center lg:hidden"
+      className="nav-link relative -mr-2 grid size-10 place-items-center xl:hidden"
     >
       <span
         aria-hidden
@@ -202,7 +203,7 @@ function MobileMenu({ open, onNavigate }: { open: boolean; onNavigate: () => voi
       id="mobile-menu"
       inert={!open}
       className={cn(
-        'grid transition-[grid-template-rows] duration-400 ease-out-expo lg:hidden',
+        'grid transition-[grid-template-rows] duration-400 ease-out-expo xl:hidden',
         open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
       )}
     >
